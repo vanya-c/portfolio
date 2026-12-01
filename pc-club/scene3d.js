@@ -48,36 +48,45 @@
   };
 
   // =========================================================================
-  // Аппаратный 3D-рендер на Three.js
+  // Аппаратный 3D-рендер на Three.js (с оптимизацией под мобильные устройства)
   // =========================================================================
   function initThreeJS() {
+    const isCoarsePointer = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+    const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
     const renderer = new THREE.WebGLRenderer({
       canvas,
       alpha: true,
-      antialias: true,
-      powerPreference: 'high-performance'
+      antialias: !isCoarsePointer,
+      powerPreference: isCoarsePointer ? 'default' : 'high-performance'
     });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    renderer.setSize(window.innerWidth, window.innerHeight);
-    if (THREE.ACESFilmicToneMapping) {
-      renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.18;
-    }
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.1, 100);
 
-    function updateCameraFrame() {
+    let lastW = 0;
+    let lastH = 0;
+    function updateCameraFrame(force) {
       const w = window.innerWidth;
       const h = window.innerHeight;
+      // Игнорируем мелкие скачки высоты на мобильных из-за скрытия адресной строки
+      if (!force && w === lastW && Math.abs(h - lastH) < 110) return;
+      lastW = w;
+      lastH = h;
+      const mobile = w <= 780;
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, mobile ? 1.35 : 2));
       renderer.setSize(w, h);
       camera.aspect = w / h;
-      camera.position.set(w > 900 ? -1.4 : 0, 0.25, w > 900 ? 8.6 : 10.2);
-      camera.lookAt(w > 900 ? 0.65 : 0, 0, 0);
+      camera.position.set(w > 900 ? -1.4 : 0, mobile ? 0.45 : 0.25, w > 900 ? 8.6 : mobile ? 11.4 : 10.2);
+      camera.lookAt(w > 900 ? 0.65 : 0, mobile ? 0.15 : 0, 0);
       camera.updateProjectionMatrix();
     }
-    updateCameraFrame();
-    window.addEventListener('resize', updateCameraFrame);
+    updateCameraFrame(true);
+    window.addEventListener('resize', () => updateCameraFrame(false));
+    if (THREE.ACESFilmicToneMapping) {
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.18;
+    }
 
     // Мягкое студийно-неоновое освещение
     scene.add(new THREE.HemisphereLight(0xdce6ff, 0x161422, 1.1));
@@ -684,8 +693,8 @@
 
     artifacts.forEach((a) => scene.add(a.root));
 
-    // Мягкие парящие частицы-пылинки
-    const pCount = 75;
+    // Мягкие парящие частицы-пылинки (облегчено на мобильных)
+    const pCount = window.innerWidth <= 780 ? 32 : 75;
     const pPos = new Float32Array(pCount * 3);
     for (let i = 0; i < pCount; i++) {
       pPos[i * 3] = (Math.random() - 0.5) * 18;
@@ -699,14 +708,22 @@
     scene.add(particles);
 
     const clock = new THREE.Clock();
+    let isPageHidden = document.hidden;
+    document.addEventListener('visibilitychange', () => {
+      isPageHidden = document.hidden;
+      if (!isPageHidden) clock.getDelta();
+    });
 
     function animate() {
       requestAnimationFrame(animate);
-      const t = clock.getElapsedTime();
+      if (isPageHidden) return;
+      const t = clock.getElapsedTime() * (prefersReducedMotion ? 0.35 : 1);
       smoothIndex += (targetIndex - smoothIndex) * 0.065;
 
       const isWide = window.innerWidth > 900;
+      const isMobile = window.innerWidth <= 780;
       const anchorX = isWide ? 1.55 : 0;
+      const mobileAlpha = isMobile ? 0.68 : 1;
 
       artifacts.forEach((art, idx) => {
         const dist = idx - smoothIndex;
@@ -716,17 +733,18 @@
         art.root.visible = vis > 0.01;
         if (!art.root.visible) return;
 
-        art.root.position.x = anchorX + dist * 1.35 + mouseX * 0.18;
-        art.root.position.y = -dist * 2.2 + Math.sin(t * 1.35 + idx) * 0.08 - mouseY * 0.12;
+        art.root.position.x = anchorX + dist * (isMobile ? 0.9 : 1.35) + (isCoarsePointer ? 0 : mouseX * 0.18);
+        art.root.position.y = -dist * (isMobile ? 1.7 : 2.2) + (prefersReducedMotion ? 0 : Math.sin(t * 1.35 + idx) * 0.08) - (isCoarsePointer ? 0 : mouseY * 0.12);
         art.root.position.z = -absDist * 2.8;
 
-        const scale = (isWide ? 0.94 : 0.78) * (0.74 + vis * 0.26);
+        const baseScale = isWide ? 0.94 : isMobile ? 0.72 : 0.8;
+        const scale = baseScale * (0.74 + vis * 0.26);
         art.root.scale.setScalar(scale);
 
         art.update(t);
 
         art.mats.forEach((m) => {
-          m.opacity = (m.userData.baseOpacity ?? 1) * vis;
+          m.opacity = (m.userData.baseOpacity ?? 1) * vis * mobileAlpha;
         });
 
         if (vis > 0.55) {

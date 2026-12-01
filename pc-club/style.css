@@ -559,7 +559,7 @@ h2 {
 /* ===== КАРТОЧКИ ЗАЛОВ ===== */
 .halls-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr));
   gap: 18px;
 }
 
@@ -855,7 +855,7 @@ h2 {
 /* ===== БАР И ДЕВАЙСЫ ===== */
 .bar-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
   gap: 18px;
 }
 
@@ -1371,39 +1371,301 @@ input:focus, select:focus {
   font-size: 0.82rem;
 }
 
+/* Мобильное бургер-меню и подсказка таблицы */
+.burger-btn {
+  display: none;
+  width: 42px;
+  height: 42px;
+  border-radius: 11px;
+  border: 1px solid var(--border-soft);
+  background: var(--bg-soft);
+  cursor: pointer;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 0;
+  flex-shrink: 0;
+}
+
+.burger-btn span {
+  display: block;
+  width: 18px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--text-main);
+  transition: transform 0.22s ease, opacity 0.22s ease;
+}
+
+.burger-btn[aria-expanded="true"] span:nth-child(1) {
+  transform: translateY(7px) rotate(45deg);
+}
+
+.burger-btn[aria-expanded="true"] span:nth-child(2) {
+  opacity: 0;
+}
+
+.burger-btn[aria-expanded="true"] span:nth-child(3) {
+  transform: translateY(-7px) rotate(-45deg);
+}
+
+.mobile-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 16px 16px;
+  background: rgba(19, 21, 30, 0.96);
+  border-top: 1px solid var(--border-soft);
+}
+
+.mobile-nav[hidden] {
+  display: none;
+}
+
+.mobile-nav a {
+  padding: 12px 14px;
+  border-radius: 10px;
+  font-size: 0.96rem;
+  font-weight: 600;
+  color: var(--text-main);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.mobile-nav a:active {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.mobile-scroll-hint {
+  display: none;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  margin-bottom: 10px;
+  text-align: center;
+}
+
 /* ===== АДАПТИВ ===== */
 @media (max-width: 1024px) {
   .sub-blocks,
   .booking-layout {
     grid-template-columns: 1fr;
   }
-  .model-hud {
-    right: 10px;
-    padding: 8px 6px;
+}
+
+@media (max-width: 860px) {
+  .mobile-scroll-hint {
+    display: block;
   }
-  .dot-label {
-    display: none;
+  .price-table {
+    min-width: 680px;
+  }
+  .price-table th:first-child,
+  .price-table td:first-child {
+    position: sticky;
+    left: 0;
+    z-index: 3;
+    background: #1a1d2b;
+    box-shadow: 6px 0 14px rgba(0, 0, 0, 0.35);
+    min-width: 148px;
+  }
+  .price-table th:first-child {
+    background: #1f2334;
+  }
+  .price-table th,
+  .price-table td {
+    padding: 12px 12px;
+    font-size: 0.84rem;
   }
 }
 
 @media (max-width: 780px) {
+  .container {
+    padding: 0 16px;
+  }
+  .topbar-inner {
+    height: 62px;
+    gap: 10px;
+  }
+  .brand-mark {
+    width: 32px;
+    height: 32px;
+    font-size: 1rem;
+  }
+  .brand-text {
+    font-size: 1rem;
+  }
+  .brand-text small {
+    font-size: 0.56rem;
+    letter-spacing: 0.14em;
+  }
   .main-nav,
   .status-pill {
     display: none;
   }
+  .burger-btn {
+    display: inline-flex;
+  }
+  .topbar-cta {
+    gap: 8px;
+  }
+  .btn-compact {
+    padding: 9px 12px;
+    font-size: 0.72rem;
+  }
+  .section {
+    min-height: auto;
+    padding: 86px 0 48px;
+    display: block;
+  }
+  .hero-section {
+    min-height: 100svh;
+    display: flex;
+    align-items: center;
+    padding-top: 84px;
+    padding-bottom: 44px;
+  }
+  .compact-section {
+    padding-top: 24px;
+  }
+  h1 {
+    font-size: clamp(1.85rem, 8vw, 2.45rem);
+    margin-bottom: 14px;
+  }
+  h2 {
+    font-size: clamp(1.5rem, 6.2vw, 2rem);
+  }
+  .hero-lead {
+    font-size: 0.96rem;
+    margin-bottom: 22px;
+  }
+  .hero-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 26px;
+  }
+  .hero-actions .game-btn {
+    width: 100%;
+    padding: 12px 10px;
+    font-size: 0.76rem;
+    min-height: 48px;
+  }
+  .hero-actions .btn-mc {
+    font-size: 0.6rem;
+    line-height: 1.3;
+  }
+  .btn-gta {
+    transform: skewX(-4deg);
+  }
+  .btn-gta:hover {
+    transform: skewX(-4deg) translateY(-2px);
+  }
   .hero-metrics {
     grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+  .metric-card {
+    padding: 12px;
+  }
+  .metric-card strong {
+    font-size: 0.98rem;
+  }
+  .section-head {
+    margin-bottom: 22px;
+    gap: 12px;
+  }
+  .day-switcher {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .switch-btn {
+    padding: 10px 8px;
+    font-size: 0.8rem;
+  }
+  .hall-card,
+  .sub-panel,
+  .menu-card,
+  .booking-card,
+  .summary-card {
+    padding: 18px;
+    border-radius: 16px;
+  }
+  .hall-selector {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+  .hall-pill {
+    padding: 11px 10px;
   }
   .form-row-3,
   .form-row-2,
-  .passes-grid,
-  .mini-btn-stack {
+  .passes-grid {
     grid-template-columns: 1fr;
   }
-  .seat-map {
+  input, select {
+    font-size: 16px;
+    padding: 12px 13px;
+  }
+  .time-grid {
     grid-template-columns: repeat(4, 1fr);
+    gap: 7px;
+  }
+  .time-slot {
+    min-height: 42px;
+    font-size: 0.84rem;
+  }
+  .floorplan-box {
+    padding: 12px;
+  }
+  .seat-map {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 7px;
+  }
+  .seat-btn {
+    min-height: 48px;
+    padding: 8px 4px;
+    font-size: 0.76rem;
+  }
+  .check-chip {
+    width: 100%;
+    padding: 11px 12px;
+  }
+  .booking-ticket {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .ticket-cancel {
+    align-self: flex-end;
+    padding: 7px 12px;
+  }
+  .promo-row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .mini-btn-stack {
+    grid-template-columns: 1fr 1fr;
+  }
+  .bg-vignette {
+    background:
+      linear-gradient(180deg, rgba(19, 21, 30, 0.72) 0%, rgba(19, 21, 30, 0.78) 55%, rgba(19, 21, 30, 0.9) 100%);
   }
   .footer-contacts {
     text-align: left;
+  }
+}
+
+@media (max-width: 420px) {
+  .brand-text small {
+    display: none;
+  }
+  .hero-actions {
+    grid-template-columns: 1fr;
+  }
+  .mini-btn-stack {
+    grid-template-columns: 1fr;
+  }
+  .time-grid {
+    grid-template-columns: repeat(3, 1fr);
   }
 }

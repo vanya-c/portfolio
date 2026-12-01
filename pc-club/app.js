@@ -250,11 +250,12 @@
     if (!map) return;
     const h = HALLS[state.hall];
     banner.textContent = `${h.name.toUpperCase()} · ${h.spec.toUpperCase()}`;
+    const isMobile = window.innerWidth <= 780;
     map.style.gridTemplateColumns = h.seatCount <= 3
-      ? `repeat(${h.seatCount}, 1fr)`
+      ? `repeat(${isMobile && h.seatCount === 3 ? 1 : h.seatCount}, 1fr)`
       : h.seatCount <= 6
-        ? 'repeat(3, 1fr)'
-        : 'repeat(5, 1fr)';
+        ? `repeat(${isMobile ? 2 : 3}, 1fr)`
+        : `repeat(${isMobile ? 3 : 5}, 1fr)`;
 
     map.innerHTML = '';
     const saved = getSavedBookings();
@@ -524,6 +525,28 @@
     renderSeatMap();
     updateSummary();
   });
+
+  // Мобильное бургер-меню
+  const burgerBtn = document.getElementById('burgerBtn');
+  const mobileNav = document.getElementById('mobileNav');
+  if (burgerBtn && mobileNav) {
+    const closeMenu = () => {
+      mobileNav.hidden = true;
+      burgerBtn.setAttribute('aria-expanded', 'false');
+    };
+    burgerBtn.addEventListener('click', () => {
+      const opening = mobileNav.hidden;
+      mobileNav.hidden = !opening;
+      burgerBtn.setAttribute('aria-expanded', String(opening));
+    });
+    mobileNav.querySelectorAll('a').forEach((link) => {
+      link.addEventListener('click', closeMenu);
+    });
+    window.addEventListener('resize', () => {
+      if (window.innerWidth > 780) closeMenu();
+      renderSeatMap();
+    });
+  }
 
   // Стартовый рендер
   renderPriceTable();

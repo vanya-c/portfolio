@@ -2,7 +2,8 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#13151e">
   <title>AETHER CYBER LOUNGE — Компьютерный клуб нового поколения</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -37,8 +38,17 @@
         <a href="#booking" class="game-btn btn-cs btn-compact">
           <span class="btn-icon">⊕</span> Забронировать
         </a>
+        <button type="button" class="burger-btn" id="burgerBtn" aria-label="Открыть меню" aria-expanded="false" aria-controls="mobileNav">
+          <span></span><span></span><span></span>
+        </button>
       </div>
     </div>
+    <nav class="mobile-nav" id="mobileNav" aria-label="Мобильная навигация" hidden>
+      <a href="#halls">Залы и железо</a>
+      <a href="#prices">Все цены</a>
+      <a href="#bar">Бар и девайсы</a>
+      <a href="#booking">Онлайн-запись</a>
+    </nav>
   </header>
 
   <main>
@@ -216,6 +226,7 @@
         </div>
 
         <!-- Таблица всех почасовых и пакетных тарифов -->
+        <p class="mobile-scroll-hint">← Листайте таблицу тарифов вправо →</p>
         <div class="price-table-card">
           <div class="table-scroll">
             <table class="price-table" id="mainPriceTable">
